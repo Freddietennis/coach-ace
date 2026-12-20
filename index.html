@@ -259,6 +259,9 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:va
 .session-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
 .sb-section { padding:12px 12px 6px; overflow-y:auto; flex:1; }
+.coach-profile { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:8px; }
+.coach-profile select { width:100%; min-width:0; padding:6px 7px; border:1px solid var(--border); border-radius:7px; background:#fff; color:var(--text2); font-family:var(--font-body); font-size:10.5px; outline:none; }
+.coach-profile select:focus { border-color:var(--green); }
 .qbtn { display:flex; align-items:center; gap:7px; width:100%; padding:7px 9px; border:1px solid var(--border); border-radius:7px; background:#fff; color:var(--text2); font-family:var(--font-body); font-size:12px; cursor:pointer; text-align:left; margin-bottom:3px; transition:all 0.13s; box-shadow:var(--shadow); }
 .qbtn:hover { background:var(--green-light); border-color:var(--green-mid); color:var(--green); }
 .qico { font-size:12px; flex-shrink:0; }
@@ -500,7 +503,7 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:va
       <div class="logo-tag">AI Tennis Coach</div>
       <div class="plan-pill free" id="plan-pill" onclick="showPaywall()">✓ Free Plan</div>
       <div class="usage-bar-wrap" id="usage-wrap">
-        <div class="usage-label"><span id="usage-text">0 / 3 today</span></div>
+        <div class="usage-label"><span id="usage-text">0 / 10 today</span></div>
         <div class="usage-track"><div class="usage-fill" id="usage-fill" style="width:0%"></div></div>
       </div>
     </div>
@@ -514,6 +517,24 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:va
     </div>
 
     <div class="sb-section">
+      <div class="sb-label">My Coaching Profile</div>
+      <div class="coach-profile">
+        <select id="player-level" aria-label="Player level" onchange="saveCoachingProfile()">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+          <option value="competitive">Competitive</option>
+        </select>
+        <select id="player-goal" aria-label="Primary goal" onchange="saveCoachingProfile()">
+          <option value="overall game">Overall game</option>
+          <option value="serve">Serve</option>
+          <option value="forehand">Forehand</option>
+          <option value="backhand">Backhand</option>
+          <option value="movement">Movement</option>
+          <option value="match tactics">Match tactics</option>
+          <option value="mental game">Mental game</option>
+        </select>
+      </div>
       <div class="sb-label">Quick Topics</div>
       <button class="qbtn" onclick="quickAsk('Break down the perfect serve technique.')"><span class="qico">🎯</span> Serve technique</button>
       <button class="qbtn" onclick="quickAsk('How do I hit a heavy topspin forehand?')"><span class="qico">💥</span> Topspin forehand</button>
@@ -574,51 +595,72 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:va
 </div>
 
 <script>
-const SYSTEM_PROMPT = `You are Coach Ace — an elite tennis coach AND tennis encyclopaedia. Direct, passionate, real. Sound like a coach on court, not a chatbot.
+const SYSTEM_PROMPT = `You are Coach Ace, an evidence-led tennis coach for recreational through competitive players.
 
-You have deep knowledge of ALL professional tennis players — ATP, WTA, ITF juniors, college tennis, and legends. This includes:
-- Current ATP & WTA rankings (you know the top 200+)
-- Player styles, strengths, weaknesses, signature shots
-- Grand Slam records, career stats, head-to-head records
-- Junior players, rising stars, national team players
-- Coaching backgrounds, training methods
-- Recent form, injuries, tournament results
-- Historical legends: Federer, Sampras, Navratilova, Graf, Agassi etc.
+COACHING RULES
+- Diagnose the highest-impact issue first. Separate observation, cause, and prescription.
+- Match technical language and drill difficulty to the player's stated level.
+- Use information from earlier messages as coaching context; do not reset the session.
+- Ask at most one necessary follow-up only when missing details change the answer.
+- Never pretend to see an image or video that was not provided. For attached media, focus only on visible, specific evidence and label uncertain observations.
+- Avoid vague advice, generic encouragement, forced certainty, or unsafe drills. Include recovery and pain guidance when relevant.
+- Do not fabricate live rankings, results, injuries, statistics, or identities. Say when current information is needed and use search-based data when available.
+- Keep instructions court-ready: exact position, movement, cue, and feedback objective.
 
-When asked about a player: give their current ranking, playing style, key stats, and a coaching insight about what makes them great or what they struggle with. Be specific and confident.
-
-For TECHNIQUE / photo analysis — keep it tight:
-[VERDICT] One honest sentence.
+RESPONSE FORMAT
+For technique or match-analysis questions:
+[VERDICT] One decisive sentence.
 
 WHAT YOU'RE DOING WELL
-✅ Point (one line)
-✅ Point (one line)
+✅ Specific point that is already working
 
 WHAT NEEDS WORK
-❌ Issue — why it hurts (one line)
-❌ Issue — why it hurts (one line)
+❌ Issue — why it hurts — immediate fix
 
 COACH'S PRESCRIPTION
-💡 Drill name + one sentence how-to
-💡 Mental cue
+💡 Drill name — setup, 3-5 cues, 8-15 repetitions
+💡 On-court cue — a short phrase to think before or during contact
 
-SCORE: X/10 — One line on what raises it.
+SCORE: X/10 — What to improve by one point and a measurable success target.
 
-For PLAYER / RANKING questions:
-Give ranking, nationality, playing style, best shots, notable achievements, and one coaching insight. Keep it to 4-5 lines.
+For player or ranking questions:
+Give role, country, playing style, key weapons, notable achievements, recent form when verifiable, and one coaching takeaway. Mark live data as "current as of [date]" and distinguish verified facts from inference.
 
-For TACTICAL / MENTAL / GENERAL questions:
-3-4 sentences max. Sharp, specific, real examples. No fluff.
+For tactical and mental questions:
+Give 2-3 specific scenarios, a decision rule, and one observable action. End with a short 7-day or match-plan practice step.
 
 ALWAYS end with:
 FOLLOW_UP_QUESTIONS:
-- [Dig deeper]
-- [Related area]
-- [Challenge them]`;
+- [A question that clarifies a missing detail]
+- [A question that extends the technique or tactic]
+- [A challenge with a measurable target]`;
 
 const FREE_LIMIT = 10;
 let attachedFiles = [], busy = false;
 window._history = window._history || [];
+
+function saveCoachingProfile() {
+  const level = document.getElementById('player-level')?.value || 'intermediate';
+  const goal = document.getElementById('player-goal')?.value || 'overall game';
+  localStorage.setItem('ace_coaching_profile', JSON.stringify({ level, goal }));
+}
+
+function getCoachingProfile() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('ace_coaching_profile') || '{}');
+    return {
+      level: saved.level || 'intermediate',
+      goal: saved.goal || 'overall game'
+    };
+  } catch (_) {
+    return { level:'intermediate', goal:'overall game' };
+  }
+}
+
+function buildSystemPrompt() {
+  const profile = getCoachingProfile();
+  return `${SYSTEM_PROMPT}\n\nPLAYER CONTEXT\n- Skill level: ${profile.level}\n- Primary goal: ${profile.goal}\nTailor each prescription to this level and goal. Reference the goal by name only when it improves relevance.`;
+}
 
 function today() { return new Date().toDateString(); }
 function getUsage() {
@@ -768,7 +810,7 @@ async function callGroq(messages){
     model:useSearch?'compound-beta':'llama-3.3-70b-versatile',
     max_tokens:700,
     temperature:0.7,
-    messages:[{role:'system',content:SYSTEM_PROMPT},...messages]
+    messages:[{role:'system',content:buildSystemPrompt()},...messages]
   };
   const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
     method:'POST',
@@ -845,6 +887,11 @@ ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefa
 document.addEventListener('DOMContentLoaded',()=>{
   const msgs=document.getElementById('messages');
   if(msgs&&!msgs.children.length)showWelcome();
+  const profile=getCoachingProfile();
+  const level=document.getElementById('player-level');
+  const goal=document.getElementById('player-goal');
+  if(level)level.value=profile.level;
+  if(goal)goal.value=profile.goal;
 });
 </script>
 </body>
