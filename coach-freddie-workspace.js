@@ -235,6 +235,7 @@
     const ps=document.getElementById("cf-profile-style");if(ps)ps.value=profile.style||"discover";
     const h=document.getElementById("cf-hand");if(h)h.value=profile.handedness||"right";
   }
+  function isPremiumSafe(){try{return localStorage.getItem("ace_premium")==="true";}catch(_){return false;}}
   function translateLegacy(){
     const es={"My Coaching Profile":"Mi perfil de juego","Quick Topics":"Temas rápidos","Serve technique":"Técnica de saque","Topspin forehand":"Derecha con efecto","Backhand":"Revés","Volleys & net":"Voleas y juego en la red","Footwork drills":"Ejercicios de desplazamiento","Match strategy":"Estrategia de partido","Mental game":"Juego mental","New Session":"Nueva sesión","My Sessions":"Mis sesiones","Ask about your game...":"Pregunta sobre tu juego...","Listening":"Escuchando","Tennis Intelligence System":"Sistema de Inteligencia de Tenis","Go Pro":"Hazte Pro","Daily limit reached.":"Límite diario alcanzado.","Upgrade →":"Mejorar plan →","READY TO WORK?":"¿LISTO PARA TRABAJAR?","Sign out":"Cerrar sesión","Loading...":"Cargando..."};
     const en=Object.fromEntries(Object.entries(es).map(([k,v])=>[v,k]));
