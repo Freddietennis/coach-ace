@@ -180,5 +180,6 @@
   // Keep workspace visible after Firebase finishes showing the authenticated app.
   const auth=document.getElementById("auth-screen");
   if(auth){const observer=new MutationObserver(()=>{if(auth.style.display==="none"||getComputedStyle(auth).display==="none"){root.style.display="block";document.getElementById("app-screen").style.display="grid";if(active!=="coach")document.getElementById("cf-screen").style.display="block";}});observer.observe(auth,{attributes:true,attributeFilter:["style","class"]});}
-  const legacy=document.getElementById("app-screen");if(legacy){const obs=new MutationObserver(()=>{if(active==="coach")translateLegacy();});obs.observe(legacy,{subtree:true,childList:true,characterData:true});}\n  window.coachFreddieWorkspace={go,profile};
+  const legacy=document.getElementById("app-screen");if(legacy){const obs=new MutationObserver(()=>{if(active==="coach")translateLegacy();});obs.observe(legacy,{subtree:true,childList:true,characterData:true});}
+  window.coachFreddieWorkspace={go,profile};
 })();
