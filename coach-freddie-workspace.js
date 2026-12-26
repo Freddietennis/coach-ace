@@ -209,9 +209,9 @@
     go("coach");
     setTimeout(()=>{const ta=document.getElementById("msg-ta");if(ta){ta.value=message;ta.dispatchEvent(new Event("input",{bubbles:true}));if(typeof window.send==="function")window.send();}},350);
   }
-  function go(id){active=id;const screen=document.getElementById("cf-screen");if(id==="coach"){screen.style.display="none";document.getElementById("app-screen").style.display="grid";}else{document.getElementById("app-screen").style.display="grid";screen.style.display="block";renderContent();}nav();}
+  function go(id){active=id;const screen=document.getElementById("cf-screen");const navEl=document.getElementById("cf-nav");if(navEl)navEl.style.display=id==="coach"?"none":"flex";if(id==="coach"){screen.style.display="none";document.getElementById("app-screen").style.display="grid";}else{document.getElementById("app-screen").style.display="grid";screen.style.display="block";renderContent();}nav();if(navEl)navEl.style.display=id==="coach"?"none":"flex";}
   function renderContent(){const screen=document.getElementById("cf-screen");screen.innerHTML=active==="home"?screenHome():active==="game"?screenGame():active==="progress"?screenProgress():screenProfile();bind();}
-  function render(){nav();if(active==="coach"){document.getElementById("cf-screen").style.display="none";}else{document.getElementById("cf-screen").style.display="block";renderContent();}}
+  function render(){nav();const navEl=document.getElementById("cf-nav");if(navEl)navEl.style.display=active==="coach"?"none":"flex";if(active==="coach"){document.getElementById("cf-screen").style.display="none";}else{document.getElementById("cf-screen").style.display="block";renderContent();}}
   nav();renderContent();
   // Keep workspace visible after Firebase finishes showing the authenticated app.
   const auth=document.getElementById("auth-screen");
