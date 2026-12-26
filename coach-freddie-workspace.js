@@ -9,7 +9,7 @@
   let active = "home";
   let feeling = "";
   let intention = "construct";
-  let opponent = "discovering";
+  let opponent = "discover";
   const copy = {
     en:{
       home:"Home",coach:"Coach",game:"The Game",progress:"Progress",profile:"Profile",
@@ -82,7 +82,8 @@
   const styles = ["counter","agg","all","sv","chip","discover"];
   const labels = () => styles.map(v=>'<option value="'+v+'">'+styleName(v)+'</option>').join("");
   const root = document.createElement("div");
-  root.id = "cf-workspace";\n  root.style.display = "none";
+  root.id = "cf-workspace";
+  root.style.display = "none";
   root.innerHTML = '<div id="cf-screen"></div><nav id="cf-nav"></nav>';
   document.body.appendChild(root);
   const style = document.createElement("style");
