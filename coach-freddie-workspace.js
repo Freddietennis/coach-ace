@@ -150,6 +150,43 @@
   @media(min-width:701px) and (max-width:900px){#cf-screen{padding:24px}}
   @media(prefers-reduced-motion:reduce){#cf-workspace *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   `;
+
+  /* Coach Freddie dark green visual system — styling only */
+  style.textContent += `
+    #cf-workspace{color:#edf6ef;background:#080d0a}
+    #cf-screen{background:#080d0a;color:#edf6ef}
+    #cf-nav{background:#0d1510;border-top-color:#24372a}
+    .cf-tab{color:#b3c9b8}
+    .cf-tab.active{background:#14291b;color:#65df83}
+    .cf-brand,.cf-stat{color:#65df83}
+    .cf-kicker,.cf-field label,.cf-foot{color:#8ca895}
+    .cf-sub,.cf-muted{color:#b3c9b8}
+    .cf-card{background:#111c15;border-color:#293d2e;color:#edf6ef}
+    .cf-card h3{color:#f0f8f2}
+    .cf-lang button,.cf-btn,.cf-choice{
+      background:#142019;color:#d6e6da;border-color:#34513c
+    }
+    .cf-lang button.active,.cf-btn.primary,.cf-choice.selected{
+      background:#1d7e3a;color:#f5fff7;border-color:#35c85a
+    }
+    .cf-lang button:hover,.cf-btn:hover,.cf-choice:hover{
+      background:#183321;border-color:#48e06c;color:#f0fff3
+    }
+    .cf-field input,.cf-field select,.cf-field textarea{
+      background:#09110c;color:#edf6ef;border-color:#34513c
+    }
+    .cf-field input::placeholder,.cf-field textarea::placeholder{color:#819a87}
+    .cf-field input:focus,.cf-field select:focus,.cf-field textarea:focus{
+      outline:2px solid rgba(72,224,108,.25);border-color:#48e06c
+    }
+    .cf-zone{background:#14291b;color:#e0f5e5}
+    .cf-path{background:#14291b;color:#e0f5e5;border-left-color:#35c85a}
+    .cf-nav-lang button{color:#b3c9b8;border-color:#34513c}
+    @media(max-width:700px){
+      #cf-screen{background:#080d0a}
+      #cf-nav{background:#0d1510}
+    }
+  `;
   document.head.appendChild(style);
   function nav(){
     const names=[["home","⌂",t().home],["coach","◉",t().coach],["game","⌖",t().game],["progress","↗",t().progress],["profile","◎",t().profile]];
