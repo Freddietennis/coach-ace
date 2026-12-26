@@ -67,7 +67,7 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
-  const key = process.env.GROQ_API_KEY;
+  const key = process.env.GROQ_API_KEY || process.env.gsk;
   if (!key) return res.status(503).json({ error: "Coach Freddie is not connected yet. The server API key is missing." });
 
   try {
