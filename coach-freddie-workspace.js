@@ -116,6 +116,10 @@
   .cf-nav-lang{display:flex;align-items:center;gap:4px;margin-left:8px}
   .cf-nav-lang button{border:1px solid #c6e8d0;background:transparent;color:#4a6b4a;border-radius:8px;padding:6px 7px;font-size:11px;font-weight:700}
   #cf-screen{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  body.cf-chat-active #app-screen{height:calc(100dvh - 74px)!important;min-height:0}
+  body.cf-chat-active #app-screen>.main,body.cf-chat-active #app-screen .main{height:calc(100dvh - 74px)!important;min-height:0}
+  body.cf-chat-active #cf-nav{display:flex!important}
+  @media(max-width:700px){body.cf-chat-active #app-screen{height:calc(100dvh - 66px - env(safe-area-inset-bottom))!important}body.cf-chat-active #app-screen>.main,body.cf-chat-active #app-screen .main{height:calc(100dvh - 66px - env(safe-area-inset-bottom))!important}}
   @media(max-width:700px){
     #cf-screen{inset:0 0 calc(66px + env(safe-area-inset-bottom)) 0;padding:16px 14px 24px}
     #cf-nav{height:calc(66px + env(safe-area-inset-bottom));padding:5px 5px calc(5px + env(safe-area-inset-bottom));gap:2px;justify-content:space-around}
@@ -281,14 +285,14 @@
     go("coach");
     setTimeout(()=>{const ta=document.getElementById("msg-ta");if(ta){ta.value=message;ta.dispatchEvent(new Event("input",{bubbles:true}));if(typeof window.send==="function")window.send();}},350);
   }
-  function go(id){active=id;const screen=document.getElementById("cf-screen");const navEl=document.getElementById("cf-nav");if(navEl)navEl.style.display=id==="coach"?"none":"flex";if(id==="coach"){screen.style.display="none";document.getElementById("app-screen").style.display="grid";}else{document.getElementById("app-screen").style.display="grid";screen.style.display="block";renderContent();translateLegacy();}nav();if(navEl)navEl.style.display=id==="coach"?"none":"flex";}
+  function go(id){active=id;const screen=document.getElementById("cf-screen");const navEl=document.getElementById("cf-nav");const app=document.getElementById("app-screen");if(id==="coach"){document.body.classList.add("cf-chat-active");screen.style.display="none";app.style.display="grid";}else{document.body.classList.remove("cf-chat-active");app.style.display="none";screen.style.display="block";renderContent();translateLegacy();}nav();if(navEl)navEl.style.display="flex";}
   function renderContent(){const screen=document.getElementById("cf-screen");screen.innerHTML=active==="home"?screenHome():active==="game"?screenGame():active==="progress"?screenProgress():screenProfile();bind();}
-  function render(){nav();const navEl=document.getElementById("cf-nav");if(navEl)navEl.style.display=active==="coach"?"none":"flex";if(active==="coach"){document.getElementById("cf-screen").style.display="none";}else{document.getElementById("cf-screen").style.display="block";renderContent();}}
+  function render(){nav();const navEl=document.getElementById("cf-nav");if(navEl)navEl.style.display="flex";if(active==="coach"){document.getElementById("cf-screen").style.display="none";document.body.classList.add("cf-chat-active");}else{document.body.classList.remove("cf-chat-active");document.getElementById("cf-screen").style.display="block";renderContent();}}
   nav();renderContent();
   translateAuth();
   // Keep workspace visible after Firebase finishes showing the authenticated app.
   const auth=document.getElementById("auth-screen");
-  if(auth){const observer=new MutationObserver(()=>{if(auth.style.display==="none"||getComputedStyle(auth).display==="none"){root.style.display="block";document.getElementById("app-screen").style.display="grid";if(active!=="coach")document.getElementById("cf-screen").style.display="block";}else translateAuth();});observer.observe(auth,{attributes:true,attributeFilter:["style","class"]});const authCard=auth.querySelector(".auth-card");if(authCard){const authTextObserver=new MutationObserver(()=>translateAuth());authTextObserver.observe(authCard,{subtree:true,childList:true,characterData:true});}}
+  if(auth){const revealWorkspace=()=>{const hidden=auth.style.display==="none"||getComputedStyle(auth).display==="none";if(hidden){root.style.display="block";if(active==="coach"){document.getElementById("app-screen").style.display="grid";document.getElementById("cf-screen").style.display="none";document.body.classList.add("cf-chat-active");}else{document.getElementById("app-screen").style.display="none";document.getElementById("cf-screen").style.display="block";document.body.classList.remove("cf-chat-active");}}else{root.style.display="none";translateAuth();}};const observer=new MutationObserver(revealWorkspace);observer.observe(auth,{attributes:true,attributeFilter:["style","class"]});revealWorkspace();const authCard=auth.querySelector(".auth-card");if(authCard){const authTextObserver=new MutationObserver(()=>translateAuth());authTextObserver.observe(authCard,{subtree:true,childList:true,characterData:true});}}
   const legacy=document.getElementById("app-screen");if(legacy){const obs=new MutationObserver(()=>{if(active==="coach")translateLegacy();});obs.observe(legacy,{subtree:true,childList:true,characterData:true});}
   window.coachFreddieWorkspace={go,profile,setLanguage:(v)=>{language=v==="es"?"es":"en";profile.language=language;persist();render();translateLegacy();}};
 })();
