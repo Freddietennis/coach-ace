@@ -236,11 +236,19 @@
     const h=document.getElementById("cf-hand");if(h)h.value=profile.handedness||"right";
   }
   function isPremiumSafe(){try{return localStorage.getItem("ace_premium")==="true";}catch(_){return false;}}
+  function setMarkupIfChanged(el, html) {
+    if (!el) return;
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    const canonical = template.innerHTML;
+    if (el.innerHTML !== canonical) el.innerHTML = canonical;
+  }
   function translateLegacy(){
     const es={"My Coaching Profile":"Mi perfil de juego","Quick Topics":"Temas rápidos","Serve technique":"Técnica de saque","Topspin forehand":"Derecha con efecto","Backhand":"Revés","Volleys & net":"Voleas y juego en la red","Footwork drills":"Ejercicios de desplazamiento","Match strategy":"Estrategia de partido","Mental game":"Juego mental","New Session":"Nueva sesión","My Sessions":"Mis sesiones","Ask about your game...":"Pregunta sobre tu juego...","Listening":"Escuchando","Tennis Intelligence System":"Sistema de Inteligencia de Tenis","READ · ANTICIPATE · DECIDE":"LEE · ANTICIPA · DECIDE","YOUR DEVELOPMENT":"TU DESARROLLO","PLAYER IDENTITY":"IDENTIDAD DEL JUGADOR","Go Pro":"Hazte Pro","Daily limit reached.":"Límite diario alcanzado.","Upgrade →":"Mejorar plan →","READY TO WORK?":"¿LISTO PARA TRABAJAR?","Sign out":"Cerrar sesión","Loading...":"Cargando..."};
     const en=Object.fromEntries(Object.entries(es).map(([k,v])=>[v,k]));
     const dict=language==="es"?es:en;
     document.querySelectorAll("#app-screen *, #cf-screen *").forEach(el=>{
+      if(el.closest("#messages")) return; // Preserve all player inputs and coaching replies.
       if(el.children.length===0){const v=(el.textContent||"").trim();if(dict[v]&&el.textContent!==dict[v])el.textContent=dict[v];}
       ["placeholder","title","aria-label"].forEach(attr=>{if(el.hasAttribute(attr)){const v=el.getAttribute(attr);if(dict[v]&&v!==dict[v])el.setAttribute(attr,dict[v]);}});
     });
@@ -250,7 +258,7 @@
     const welcome=document.querySelector(".welcome-sub");if(welcome){const v=language==="es"?"Pregúntame lo que quieras o adjunta una foto para analizar tu técnica. Gratis: 10 análisis al día.":"Ask me anything, or attach a photo for technique analysis. Free: 10 analyses/day.";if(welcome.textContent!==v)welcome.textContent=v;}
     const wt=document.querySelector(".welcome-title");if(wt){const v=language==="es"?"¿LISTO PARA TRABAJAR?":"READY TO WORK?";if(wt.textContent!==v)wt.textContent=v;}
     const up=document.getElementById("upgrade-hdr-btn");if(up){const v=language==="es"?"⭐ Hazte Pro":"⭐ Go Pro";if(up.textContent!==v)up.textContent=v;}
-    const hint=document.getElementById("input-hint");if(hint&&!isPremiumSafe()){const v=language==="es"?"Presiona Enter para enviar · 10 análisis gratis al día · <span style='color:var(--gold2);cursor:pointer' onclick='showPaywall()'>Acceso ilimitado →</span>":"Enter to send · Free: 10 analyses/day · <span style='color:var(--gold2);cursor:pointer' onclick='showPaywall()'>Go unlimited →</span>";if(hint.innerHTML!==v)hint.innerHTML=v;}
+    const hint=document.getElementById("input-hint");if(hint&&!isPremiumSafe()){const v=language==="es"?"Presiona Enter para enviar · 10 análisis gratis al día · <span style='color:var(--gold2);cursor:pointer' onclick='showPaywall()'>Acceso ilimitado →</span>":"Enter to send · Free: 10 analyses/day · <span style='color:var(--gold2);cursor:pointer' onclick='showPaywall()'>Go unlimited →</span>";setMarkupIfChanged(hint,v);}
     translateAuth();
   }
   function translateAuth(){
@@ -275,20 +283,51 @@
     set("#auth-submit",es?(signup?"Crear cuenta":"Iniciar sesión"):(signup?"Create Account":"Sign In"));
     const err=document.getElementById("auth-err");if(err&&err.textContent.trim()){const errors={"Invalid email address.":"La dirección de correo no es válida.","Password is too weak.":"La contraseña es demasiado débil.","Email already in use.":"Este correo ya está registrado.","Invalid login credentials.":"Correo o contraseña incorrectos."};const msg=err.textContent.trim();if(es&&errors[msg]&&err.textContent!==errors[msg])err.textContent=errors[msg];}
     const toggle=document.getElementById("auth-toggle-text");
-    if(toggle){const html=es?(signup?'¿Ya tienes una cuenta? <span onclick="toggleAuthMode()">Iniciar sesión</span>':'¿No tienes una cuenta? <span onclick="toggleAuthMode()">Regístrate</span>'):(signup?'Already have an account? <span onclick="toggleAuthMode()">Sign in</span>':'Don\'t have an account? <span onclick="toggleAuthMode()">Sign up</span>');if(toggle.innerHTML!==html)toggle.innerHTML=html;}
+    if(toggle){const html=es?(signup?'¿Ya tienes una cuenta? <span onclick="toggleAuthMode()">Iniciar sesión</span>':'¿No tienes una cuenta? <span onclick="toggleAuthMode()">Regístrate</span>'):(signup?'Already have an account? <span onclick="toggleAuthMode()">Sign in</span>':'Don\'t have an account? <span onclick="toggleAuthMode()">Sign up</span>');setMarkupIfChanged(toggle,html);}
   }
   function askCoach(message){
     go("coach");
     setTimeout(()=>{const ta=document.getElementById("msg-ta");if(ta){ta.value=message;ta.dispatchEvent(new Event("input",{bubbles:true}));if(typeof window.send==="function")window.send();}},350);
   }
-  function go(id){active=id;const screen=document.getElementById("cf-screen");const navEl=document.getElementById("cf-nav");if(navEl)navEl.style.display=id==="coach"?"none":"flex";if(id==="coach"){screen.style.display="none";document.getElementById("app-screen").style.display="grid";}else{document.getElementById("app-screen").style.display="grid";screen.style.display="block";renderContent();translateLegacy();}nav();if(navEl)navEl.style.display=id==="coach"?"none":"flex";}
+  function go(id){active=id;const screen=document.getElementById("cf-screen");const navEl=document.getElementById("cf-nav");if(navEl)navEl.style.display=id==="coach"?"none":"flex";if(id==="coach"){screen.style.display="none";document.getElementById("app-screen").style.display="grid";translateLegacy();}else{document.getElementById("app-screen").style.display="grid";screen.style.display="block";renderContent();translateLegacy();}nav();if(navEl)navEl.style.display=id==="coach"?"none":"flex";}
   function renderContent(){const screen=document.getElementById("cf-screen");screen.innerHTML=active==="home"?screenHome():active==="game"?screenGame():active==="progress"?screenProgress():screenProfile();bind();}
   function render(){nav();const navEl=document.getElementById("cf-nav");if(navEl)navEl.style.display=active==="coach"?"none":"flex";if(active==="coach"){document.getElementById("cf-screen").style.display="none";}else{document.getElementById("cf-screen").style.display="block";renderContent();}}
   nav();renderContent();
   translateAuth();
   // Keep workspace visible after Firebase finishes showing the authenticated app.
   const auth=document.getElementById("auth-screen");
-  if(auth){const observer=new MutationObserver(()=>{if(auth.style.display==="none"||getComputedStyle(auth).display==="none"){root.style.display="block";document.getElementById("app-screen").style.display="grid";if(active!=="coach")document.getElementById("cf-screen").style.display="block";}else translateAuth();});observer.observe(auth,{attributes:true,attributeFilter:["style","class"]});const authCard=auth.querySelector(".auth-card");if(authCard){const authTextObserver=new MutationObserver(()=>translateAuth());authTextObserver.observe(authCard,{subtree:true,childList:true,characterData:true});}}
-  const legacy=document.getElementById("app-screen");if(legacy){const obs=new MutationObserver(()=>{if(active==="coach")translateLegacy();});obs.observe(legacy,{subtree:true,childList:true,characterData:true});}
+  // Batch UI-label translations outside the MutationObserver microtask queue.
+  // Disconnect while applying our own writes so they cannot create a feedback loop.
+  const observeLabels = (target, translate, shouldRun = () => true) => {
+    if (!target) return;
+    const options = {subtree:true,childList:true,characterData:true};
+    let pending = false;
+    const observer = new MutationObserver(records => {
+      if (pending || !shouldRun(records)) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        pending = false;
+        observer.disconnect();
+        try { translate(); } finally { observer.observe(target, options); }
+      });
+    });
+    observer.observe(target, options);
+  };
+  if (auth) {
+    const observer = new MutationObserver(() => {
+      if (auth.style.display === "none" || getComputedStyle(auth).display === "none") {
+        root.style.display = "block";
+        document.getElementById("app-screen").style.display = "grid";
+        if (active !== "coach") document.getElementById("cf-screen").style.display = "block";
+      } else translateAuth();
+    });
+    observer.observe(auth,{attributes:true,attributeFilter:["style","class"]});
+    observeLabels(auth.querySelector(".auth-card"), translateAuth, () => auth.style.display !== "none");
+  }
+  const legacy = document.getElementById("app-screen");
+  observeLabels(legacy, translateLegacy, records => active === "coach" && records.some(record => {
+    const el = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+    return !el?.closest("#messages");
+  }));
   window.coachFreddieWorkspace={go,profile,setLanguage:(v)=>{language=v==="es"?"es":"en";profile.language=language;persist();render();translateLegacy();}};
 })();
