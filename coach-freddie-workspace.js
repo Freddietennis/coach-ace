@@ -193,7 +193,7 @@
     document.getElementById("cf-nav").innerHTML=names.map(([id,ico,name])=>'<button class="cf-tab '+(active===id?'active':'')+'" data-tab="'+id+'"><span>'+ico+'</span><span>'+name+'</span></button>').join("");
     document.querySelectorAll(".cf-tab").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
     const langBox=document.createElement("div");langBox.className="cf-nav-lang";langBox.innerHTML='<button data-nav-lang="en">EN</button><button data-nav-lang="es">ES</button>';document.getElementById("cf-nav").appendChild(langBox);
-    langBox.addEventListener("click",e=>{const b=e.target.closest("[data-nav-lang]");if(!b)return;language=b.dataset.navLang;profile.language=language;persist();render();if(active==="coach")translateLegacy();});
+    langBox.addEventListener("click",e=>{const b=e.target.closest("[data-nav-lang]");if(!b)return;language=b.dataset.navLang;profile.language=language;persist();render();translateLegacy();});
   }
   function top(){return '<div class="cf-top"><div class="cf-brand">COACH FREDDIE · '+(language==="es"?"SISTEMA DE INTELIGENCIA DE TENIS":"TENNIS INTELLIGENCE SYSTEM")+'</div><div class="cf-lang"><button data-lang="en" class="'+(language==="en"?"active":"")+'">EN</button><button data-lang="es" class="'+(language==="es"?"active":"")+'">ES</button></div></div>';}
   function screenHome(){
@@ -220,7 +220,7 @@
     return '<div class="cf-wrap">'+top()+'<div class="cf-kicker">PLAYER IDENTITY</div><h1 class="cf-title">'+t().profileTitle+'</h1><p class="cf-sub">'+t().profileSub+'</p><section class="cf-card"><div class="cf-row"><div class="cf-field"><label>'+t().name+'</label><input id="cf-name" value="'+esc(profile.name||"")+'"></div><div class="cf-field"><label>'+t().level+'</label><select id="cf-level"><option value="beginner">'+t().beginner+'</option><option value="intermediate">'+t().intermediate+'</option><option value="advanced">'+t().advanced+'</option><option value="competitive">'+t().competitive+'</option></select></div></div><div class="cf-row"><div class="cf-field"><label>'+t().style+'</label><select id="cf-profile-style">'+labels()+'</select></div><div class="cf-field"><label>'+t().hand+'</label><select id="cf-hand"><option value="right">'+t().right+'</option><option value="left">'+t().left+'</option></select></div></div><div class="cf-field"><label>'+t().goal+'</label><input id="cf-goal" value="'+esc(profile.goal||"")+'"></div><div class="cf-field"><label>'+t().focusLabel+'</label><textarea id="cf-focus">'+esc(profile.focus||"")+'</textarea></div><button class="cf-btn primary" id="cf-save-profile">'+t().saveProfile+'</button></section><p class="cf-muted">'+t().styleNote+'</p></div>';
   }
   function bind(){
-    document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{language=b.dataset.lang;profile.language=language;persist();render();}));
+    document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{language=b.dataset.lang;profile.language=language;persist();render();translateLegacy();}));
     document.querySelectorAll("[data-feel]").forEach(b=>b.addEventListener("click",()=>{feeling=b.dataset.feel;render();}));
     const sf=document.getElementById("cf-save-feel"); if(sf)sf.onclick=()=>{if(feeling===""){alert(t().empty);return;}const a=read(CHECK,[]);a.unshift({feeling:t().feelings[Number(feeling)],at:Date.now()});localStorage.setItem(CHECK,JSON.stringify(a));alert(t().saved);render();};
     const tc=document.getElementById("cf-to-coach");if(tc)tc.onclick=()=>go("coach");
@@ -236,11 +236,57 @@
     const h=document.getElementById("cf-hand");if(h)h.value=profile.handedness||"right";
   }
   function translateLegacy(){
-    const es={"My Coaching Profile":"Mi perfil de juego","Quick Topics":"Temas rápidos","Serve technique":"Técnica de saque","Topspin forehand":"Derecha con efecto","Backhand":"Revés","Volleys & net":"Voleas y juego en la red","Footwork drills":"Ejercicios de desplazamiento","Match strategy":"Estrategia de partido","Mental game":"Juego mental","New Session":"Nueva sesión","My Sessions":"Mis sesiones","Ask about your game...":"Pregunta sobre tu juego...","Listening":"Escuchando"};
-    const en={"Mi perfil de juego":"My Coaching Profile","Temas rápidos":"Quick Topics","Técnica de saque":"Serve technique","Derecha con efecto":"Topspin forehand","Revés":"Backhand","Voleas y juego en la red":"Volleys & net","Ejercicios de desplazamiento":"Footwork drills","Estrategia de partido":"Match strategy","Juego mental":"Mental game","Nueva sesión":"New Session","Mis sesiones":"My Sessions","Pregunta sobre tu juego...":"Ask about your game...","Escuchando":"Listening"};
+    const es={
+      "My Coaching Profile":"Mi perfil de juego","Quick Topics":"Temas rápidos","Serve technique":"Técnica de saque",
+      "Topspin forehand":"Derecha con efecto","Backhand":"Revés","Volleys & net":"Voleas y juego en la red",
+      "Footwork drills":"Ejercicios de desplazamiento","Match strategy":"Estrategia de partido","Mental game":"Juego mental",
+      "New Session":"Nueva sesión","My Sessions":"Mis sesiones","Ask about your game...":"Pregunta sobre tu juego...",
+      "Listening":"Escuchando","Coach Freddie":"Coach Freddie","Tennis Intelligence System":"Sistema de Inteligencia de Tenis",
+      "Go Pro":"Hazte Pro","Daily limit reached.":"Límite diario alcanzado.","Resets in":"Se reinicia en",
+      "Upgrade →":"Mejorar plan →","READY TO WORK?":"¿LISTO PARA TRABAJAR?","Ask me anything, or attach a photo for technique analysis. Free: 10 analyses/day.":"Pregúntame lo que quieras o adjunta una foto para analizar tu técnica. Gratis: 10 análisis al día.",
+      "Enter to send · Free: 10 analyses/day ·":"Presiona Enter para enviar · Gratis: 10 análisis al día ·",
+      "Go unlimited →":"Acceso ilimitado →","Unlimited —":"Ilimitado —","Pro Active ✓":"Pro activo ✓",
+      "Free":"Gratis","Sign out":"Cerrar sesión","Loading...":"Cargando...","One Last Step":"Un último paso",
+      "Add your free Groq API key to power the AI coaching.":"Añade tu clave gratuita de Groq para activar el entrenamiento con IA.",
+      "START COACHING →":"COMENZAR A ENTRENAR →","Please paste your key.":"Pega tu clave, por favor.",
+      "Something went wrong.":"Algo salió mal."
+    };
+    const en=Object.fromEntries(Object.entries(es).map(([a,b])=>[b,a]));
     const dict=language==="es"?es:en;
-    document.querySelectorAll("#app-screen *").forEach(el=>{if(el.children.length===0){const v=(el.textContent||"").trim();if(dict[v])el.textContent=dict[v];}});
-    const ta=document.getElementById("msg-ta");if(ta)ta.placeholder=language==="es"?"Pregunta sobre tu juego...":"Ask about your game...";
+    document.querySelectorAll("#app-screen *").forEach(el=>{
+      if(el.children.length===0){const v=(el.textContent||"").trim();if(dict[v])el.textContent=dict[v];}
+      if(el.hasAttribute("placeholder")){const v=el.getAttribute("placeholder");if(dict[v])el.setAttribute("placeholder",dict[v]);}
+      if(el.hasAttribute("title")){const v=el.getAttribute("title");if(dict[v])el.setAttribute("title",dict[v]);}
+      if(el.hasAttribute("aria-label")){const v=el.getAttribute("aria-label");if(dict[v])el.setAttribute("aria-label",dict[v]);}
+    });
+    const ta=document.getElementById("msg-ta");
+    if(ta)ta.placeholder=language==="es"?"Pregunta sobre tu juego...":"Ask about your game...";
+    const hint=document.getElementById("input-hint");
+    if(hint&&!isPremiumSafe())hint.innerHTML=language==="es"?"Presiona Enter para enviar · 10 análisis gratis al día · <span style='color:var(--gold2);cursor:pointer' onclick='showPaywall()'>Acceso ilimitado →</span>":"Enter to send · Free: 10 analyses/day · <span style='color:var(--gold2);cursor:pointer' onclick='showPaywall()'>Go unlimited →</span>";
+    translateAuth();
+  }
+  function isPremiumSafe(){try{return localStorage.getItem("ace_premium")==="true";}catch(_){return false;}}
+  function translateAuth(){
+    const card=document.querySelector("#auth-screen .auth-card");if(!card)return;
+    let picker=document.getElementById("cf-auth-language");
+    if(!picker){picker=document.createElement("div");picker.id="cf-auth-language";picker.className="cf-lang";picker.style.cssText="display:flex;justify-content:flex-end;gap:6px;margin:0 0 14px";
+      picker.innerHTML='<button type="button" data-auth-lang="en">EN</button><button type="button" data-auth-lang="es">ES</button>';
+      const portrait=card.querySelector(".auth-portrait");if(portrait)portrait.insertAdjacentElement("afterend",picker);else card.prepend(picker);
+      picker.addEventListener("click",e=>{const b=e.target.closest("[data-auth-lang]");if(!b)return;language=b.dataset.authLang;profile.language=language;persist();translateAuth();translateLegacy();});
+    }
+    picker.querySelectorAll("button").forEach(b=>{b.classList.toggle("active",b.dataset.authLang===language);});
+    const es=language==="es";
+    const set=(sel,value)=>{const el=document.querySelector(sel);if(el)el.textContent=value;};
+    set(".auth-tagline",es?"Sistema de Inteligencia de Tenis":"Tennis Intelligence System");
+    const mode=document.getElementById("auth-mode"),signup=!mode||mode.dataset.mode!=="signin";
+    set("#auth-title",es?(signup?"Crear cuenta":"Bienvenido de nuevo"):(signup?"Create Account":"Welcome Back"));
+    set(".google-btn",es?"Continuar con Google":"Continue with Google");
+    const email=document.getElementById("auth-email"),pass=document.getElementById("auth-pass");
+    if(email)email.placeholder=es?"Correo electrónico":"Email address";
+    if(pass)pass.placeholder=es?"Contraseña":"Password";
+    set("#auth-submit",es?(signup?"Crear cuenta":"Iniciar sesión"):(signup?"Create Account":"Sign In"));
+    const toggle=document.getElementById("auth-toggle-text");
+    if(toggle)toggle.innerHTML=es?(signup?'¿Ya tienes una cuenta? <span onclick="toggleAuthMode()">Iniciar sesión</span>':'¿No tienes una cuenta? <span onclick="toggleAuthMode()">Regístrate</span>'):(signup?'Already have an account? <span onclick="toggleAuthMode()">Sign in</span>':'Don\'t have an account? <span onclick="toggleAuthMode()">Sign up</span>');
   }
   function askCoach(message){
     go("coach");
@@ -250,9 +296,10 @@
   function renderContent(){const screen=document.getElementById("cf-screen");screen.innerHTML=active==="home"?screenHome():active==="game"?screenGame():active==="progress"?screenProgress():screenProfile();bind();}
   function render(){nav();const navEl=document.getElementById("cf-nav");if(navEl)navEl.style.display=active==="coach"?"none":"flex";if(active==="coach"){document.getElementById("cf-screen").style.display="none";}else{document.getElementById("cf-screen").style.display="block";renderContent();}}
   nav();renderContent();
+  translateAuth();
   // Keep workspace visible after Firebase finishes showing the authenticated app.
   const auth=document.getElementById("auth-screen");
   if(auth){const observer=new MutationObserver(()=>{if(auth.style.display==="none"||getComputedStyle(auth).display==="none"){root.style.display="block";document.getElementById("app-screen").style.display="grid";if(active!=="coach")document.getElementById("cf-screen").style.display="block";}});observer.observe(auth,{attributes:true,attributeFilter:["style","class"]});}
   const legacy=document.getElementById("app-screen");if(legacy){const obs=new MutationObserver(()=>{if(active==="coach")translateLegacy();});obs.observe(legacy,{subtree:true,childList:true,characterData:true});}
-  window.coachFreddieWorkspace={go,profile};
+  window.coachFreddieWorkspace={go,profile,setLanguage:(v)=>{language=v==="es"?"es":"en";profile.language=language;persist();render();translateLegacy();}};
 })();
