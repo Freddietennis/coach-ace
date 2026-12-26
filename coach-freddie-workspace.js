@@ -245,6 +245,11 @@
     });
     const ta=document.getElementById("msg-ta"),p=language==="es"?"Pregunta sobre tu juego...":"Ask about your game...";
     if(ta&&ta.placeholder!==p)ta.placeholder=p;
+    const coachSub=document.querySelector(".coach-s");if(coachSub){const n=Array.from(coachSub.childNodes).find(x=>x.nodeType===3);const v=language==="es"?"Sistema de Inteligencia de Tenis":"Tennis Intelligence System";if(n&&n.textContent.trim()!==v)n.textContent=" "+v;}
+    const welcome=document.querySelector(".welcome-sub");if(welcome){const v=language==="es"?"Pregúntame lo que quieras o adjunta una foto para analizar tu técnica. Gratis: 10 análisis al día.":"Ask me anything, or attach a photo for technique analysis. Free: 10 analyses/day.";if(welcome.textContent!==v)welcome.textContent=v;}
+    const wt=document.querySelector(".welcome-title");if(wt){const v=language==="es"?"¿LISTO PARA TRABAJAR?":"READY TO WORK?";if(wt.textContent!==v)wt.textContent=v;}
+    const up=document.getElementById("upgrade-hdr-btn");if(up){const v=language==="es"?"⭐ Hazte Pro":"⭐ Go Pro";if(up.textContent!==v)up.textContent=v;}
+    const hint=document.getElementById("input-hint");if(hint&&!isPremiumSafe()){const v=language==="es"?"Presiona Enter para enviar · 10 análisis gratis al día · <span style='color:var(--gold2);cursor:pointer' onclick='showPaywall()'>Acceso ilimitado →</span>":"Enter to send · Free: 10 analyses/day · <span style='color:var(--gold2);cursor:pointer' onclick='showPaywall()'>Go unlimited →</span>";if(hint.innerHTML!==v)hint.innerHTML=v;}
     translateAuth();
   }
   function translateAuth(){
