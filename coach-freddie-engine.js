@@ -127,3 +127,25 @@
     }
   };
 })();
+
+ 
+// Bind the visible send control directly after the legacy inline handler has loaded.
+// Removing the inline attribute prevents duplicate submissions; Enter continues to use window.send().
+(() => {
+  const bindSendButton = () => {
+    const button = document.getElementById("send-btn");
+    if (!button || button.dataset.coachFreddieBound === "true") return;
+    button.removeAttribute("onclick");
+    button.dataset.coachFreddieBound = "true";
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (typeof window.send === "function") {
+        Promise.resolve(window.send()).catch((error) => {
+          console.error("Coach Freddie send failed:", error);
+        });
+      }
+    });
+  };
+  bindSendButton();
+  document.addEventListener("DOMContentLoaded", bindSendButton, { once: true });
+})();
