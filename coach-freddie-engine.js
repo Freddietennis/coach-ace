@@ -16,12 +16,13 @@
       level: saved.level || document.getElementById("player-level")?.value || "intermediate",
       goal: saved.goal || document.getElementById("player-goal")?.value || "overall game",
       style: saved.style || "",
-      handedness: saved.handedness || ""
+      handedness: saved.handedness || "",
+      language: saved.language === "es" ? "es" : "en"
     };
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ messages, profile })
+      body: JSON.stringify({ messages, profile, language: profile.language })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Coach Freddie is temporarily unavailable.");
