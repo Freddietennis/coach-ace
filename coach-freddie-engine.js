@@ -41,8 +41,9 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rebrand);
   else rebrand();
   window.addEventListener("load", rebrand);
-}
+})();
 
+(function(){
   // Own the complete send flow here. The legacy inline send handler still
   // checks for a browser Groq key before calling this server-side engine.
   // Replacing it avoids that obsolete gate and guarantees a visible error
