@@ -1,6 +1,6 @@
 // Coach Freddie — server-side coaching endpoint.
 // Configure GROQ_API_KEY in Vercel Project Settings → Environment Variables.
-const MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+const MODEL = "openai/gpt-oss-120b";
 
 const SYSTEM_PROMPT = `You are Coach Freddie, the human-centered tennis intelligence coach inside the Coach Freddie app.
 
