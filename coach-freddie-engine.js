@@ -6,7 +6,6 @@
   // The model key now lives on the server; the old browser-key gate is no longer used.
   window.checkKey = () => true;
   window.resetKey = () => { const modal = document.getElementById("modal-key"); if (modal) modal.style.display = "none"; };
-  const previousCall = window.callGroq;
   window.callGroq = async function(messages) {
     const saved = (() => {
       try { return JSON.parse(localStorage.getItem("ace_coaching_profile") || "{}"); }
@@ -65,6 +64,8 @@
     if (!ta || !sendButton || window._coachFreddieBusy) return;
 
     let userAdded = false;
+    let submittedText = "";
+    let completed = false;
     try {
       if (typeof isLimited === "function" && isLimited()) {
         if (typeof showPaywall === "function") showPaywall();
@@ -72,7 +73,8 @@
       }
 
       const message = ta.value.trim();
-      const files = Array.isArray(attachedFiles) ? attachedFiles.slice() : [];
+      submittedText = message;
+      const files = typeof attachedFiles !== "undefined" && Array.isArray(attachedFiles) ? attachedFiles.slice() : [];
       if (!message && !files.length) return;
 
       window._coachFreddieBusy = true;
@@ -100,23 +102,41 @@
       if (!reply || typeof reply !== "string") throw new Error("Coach Freddie returned an empty response. Please try again.");
 
       window._history.push({ role: "assistant", content: reply });
-      if (typeof incrementUsage === "function") incrementUsage();
+      completed = true;
+      try { if (typeof incrementUsage === "function") incrementUsage(); } catch (error) { console.warn("Usage update failed:", error); }
       if (typeof rmTyping === "function") rmTyping();
       if (typeof renderMessage === "function") renderMessage("assistant", reply);
 
+      // Persist in the background: a slow Firestore refresh must never hold the chat composer.
       const title = window._history.find(item => item.role === "user")?.content?.slice(0, 40) || "Tennis Session";
-      if (typeof window.saveSession === "function") await window.saveSession(title);
+      if (typeof window.saveSession === "function") {
+        Promise.resolve().then(() => window.saveSession(title)).catch(error => {
+          console.warn("Coach Freddie session save failed:", error);
+        });
+      }
     } catch (error) {
       if (userAdded && Array.isArray(window._history) && window._history.length &&
           window._history[window._history.length - 1].role === "user") {
         window._history.pop();
       }
       try { if (typeof rmTyping === "function") rmTyping(); } catch (_) {}
+      if (!completed && submittedText && !ta.value) ta.value = submittedText;
+      const language = (() => { try { return JSON.parse(localStorage.getItem("ace_coaching_profile") || "{}").language; } catch (_) { return "en"; } })();
+      const fallback = language === "es" ? "No pude completar la respuesta. Inténtalo de nuevo." : "I couldn't complete the response. Please try again.";
+      const message = "⚠️ " + (language === "es" ? fallback : (error?.message || fallback));
       try {
-        if (typeof renderMessage === "function") {
-          renderMessage("assistant", "⚠️ " + (error?.message || "Something interrupted the coaching response. Please try again."));
+        if (typeof renderMessage === "function") renderMessage("assistant", message);
+        else throw new Error("Chat renderer unavailable");
+      } catch (_) {
+        const output = document.getElementById("messages");
+        if (output) {
+          const notice = document.createElement("div");
+          notice.setAttribute("role", "alert");
+          notice.className = "msg-row assistant";
+          notice.textContent = message;
+          output.appendChild(notice);
         }
-      } catch (_) {}
+      }
     } finally {
       window._coachFreddieBusy = false;
       try { busy = false; } catch (_) {}
@@ -129,23 +149,20 @@
 })();
 
  
-// Bind the visible send control directly after the legacy inline handler has loaded.
-// Removing the inline attribute prevents duplicate submissions; Enter continues to use window.send().
+// Route arrow clicks to the server-backed send action even if the composer is re-rendered.
+// Keep the existing Enter-key handler and ensure each click can submit only once.
 (() => {
-  const bindSendButton = () => {
-    const button = document.getElementById("send-btn");
-    if (!button || button.dataset.coachFreddieBound === "true") return;
-    button.removeAttribute("onclick");
-    button.dataset.coachFreddieBound = "true";
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
-      if (typeof window.send === "function") {
-        Promise.resolve(window.send()).catch((error) => {
-          console.error("Coach Freddie send failed:", error);
-        });
-      }
+  if (window._coachFreddieArrowBound) return;
+  window._coachFreddieArrowBound = true;
+  document.addEventListener("click", event => {
+    const button = event.target.closest?.("#send-btn");
+    if (!button || button.disabled) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    Promise.resolve(window.send()).catch(error => {
+      console.error("Coach Freddie send failed:", error);
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
     });
-  };
-  bindSendButton();
-  document.addEventListener("DOMContentLoaded", bindSendButton, { once: true });
+  }, true);
 })();
