@@ -119,6 +119,8 @@
     const names=[["home","⌂",t().home],["coach","◉",t().coach],["game","⌖",t().game],["progress","↗",t().progress],["profile","◎",t().profile]];
     document.getElementById("cf-nav").innerHTML=names.map(([id,ico,name])=>'<button class="cf-tab '+(active===id?'active':'')+'" data-tab="'+id+'"><span>'+ico+'</span><span>'+name+'</span></button>').join("");
     document.querySelectorAll(".cf-tab").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
+    const langBox=document.createElement("div");langBox.className="cf-nav-lang";langBox.innerHTML='<button data-nav-lang="en">EN</button><button data-nav-lang="es">ES</button>';document.getElementById("cf-nav").appendChild(langBox);
+    langBox.addEventListener("click",e=>{const b=e.target.closest("[data-nav-lang]");if(!b)return;language=b.dataset.navLang;profile.language=language;persist();render();if(active==="coach")translateLegacy();});
   }
   function top(){return '<div class="cf-top"><div class="cf-brand">COACH FREDDIE · TENNIS INTELLIGENCE SYSTEM</div><div class="cf-lang"><button data-lang="en" class="'+(language==="en"?"active":"")+'">EN</button><button data-lang="es" class="'+(language==="es"?"active":"")+'">ES</button></div></div>';}
   function screenHome(){
@@ -160,6 +162,13 @@
     const ps=document.getElementById("cf-profile-style");if(ps)ps.value=profile.style||"discover";
     const h=document.getElementById("cf-hand");if(h)h.value=profile.handedness||"right";
   }
+  function translateLegacy(){
+    const es={"My Coaching Profile":"Mi perfil de juego","Quick Topics":"Temas rápidos","Serve technique":"Técnica de saque","Topspin forehand":"Derecha con efecto","Backhand":"Revés","Volleys & net":"Voleas y juego en la red","Footwork drills":"Ejercicios de desplazamiento","Match strategy":"Estrategia de partido","Mental game":"Juego mental","New Session":"Nueva sesión","My Sessions":"Mis sesiones","Ask about your game...":"Pregunta sobre tu juego...","Listening":"Escuchando"};
+    const en={"Mi perfil de juego":"My Coaching Profile","Temas rápidos":"Quick Topics","Técnica de saque":"Serve technique","Derecha con efecto":"Topspin forehand","Revés":"Backhand","Voleas y juego en la red":"Volleys & net","Ejercicios de desplazamiento":"Footwork drills","Estrategia de partido":"Match strategy","Juego mental":"Mental game","Nueva sesión":"New Session","Mis sesiones":"My Sessions","Pregunta sobre tu juego...":"Ask about your game...","Escuchando":"Listening"};
+    const dict=language==="es"?es:en;
+    document.querySelectorAll("#app-screen *").forEach(el=>{if(el.children.length===0){const v=(el.textContent||"").trim();if(dict[v])el.textContent=dict[v];}});
+    const ta=document.getElementById("msg-ta");if(ta)ta.placeholder=language==="es"?"Pregunta sobre tu juego...":"Ask about your game...";
+  }
   function askCoach(message){
     go("coach");
     setTimeout(()=>{const ta=document.getElementById("msg-ta");if(ta){ta.value=message;ta.dispatchEvent(new Event("input",{bubbles:true}));if(typeof window.send==="function")window.send();}},350);
@@ -171,5 +180,5 @@
   // Keep workspace visible after Firebase finishes showing the authenticated app.
   const auth=document.getElementById("auth-screen");
   if(auth){const observer=new MutationObserver(()=>{if(auth.style.display==="none"||getComputedStyle(auth).display==="none"){root.style.display="block";document.getElementById("app-screen").style.display="grid";if(active!=="coach")document.getElementById("cf-screen").style.display="block";}});observer.observe(auth,{attributes:true,attributeFilter:["style","class"]});}
-  window.coachFreddieWorkspace={go,profile};
+  const legacy=document.getElementById("app-screen");if(legacy){const obs=new MutationObserver(()=>{if(active==="coach")translateLegacy();});obs.observe(legacy,{subtree:true,childList:true,characterData:true});}\n  window.coachFreddieWorkspace={go,profile};
 })();
