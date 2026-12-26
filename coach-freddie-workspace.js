@@ -240,7 +240,7 @@
     const es={"My Coaching Profile":"Mi perfil de juego","Quick Topics":"Temas rápidos","Serve technique":"Técnica de saque","Topspin forehand":"Derecha con efecto","Backhand":"Revés","Volleys & net":"Voleas y juego en la red","Footwork drills":"Ejercicios de desplazamiento","Match strategy":"Estrategia de partido","Mental game":"Juego mental","New Session":"Nueva sesión","My Sessions":"Mis sesiones","Ask about your game...":"Pregunta sobre tu juego...","Listening":"Escuchando","Tennis Intelligence System":"Sistema de Inteligencia de Tenis","READ · ANTICIPATE · DECIDE":"LEE · ANTICIPA · DECIDE","YOUR DEVELOPMENT":"TU DESARROLLO","PLAYER IDENTITY":"IDENTIDAD DEL JUGADOR","Go Pro":"Hazte Pro","Daily limit reached.":"Límite diario alcanzado.","Upgrade →":"Mejorar plan →","READY TO WORK?":"¿LISTO PARA TRABAJAR?","Sign out":"Cerrar sesión","Loading...":"Cargando..."};
     const en=Object.fromEntries(Object.entries(es).map(([k,v])=>[v,k]));
     const dict=language==="es"?es:en;
-    document.querySelectorAll("#app-screen *").forEach(el=>{
+    document.querySelectorAll("#app-screen *, #cf-screen *").forEach(el=>{
       if(el.children.length===0){const v=(el.textContent||"").trim();if(dict[v]&&el.textContent!==dict[v])el.textContent=dict[v];}
       ["placeholder","title","aria-label"].forEach(attr=>{if(el.hasAttribute(attr)){const v=el.getAttribute(attr);if(dict[v]&&v!==dict[v])el.setAttribute(attr,dict[v]);}});
     });
