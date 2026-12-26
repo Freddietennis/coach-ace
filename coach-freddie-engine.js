@@ -19,11 +19,24 @@
       handedness: saved.handedness || "",
       language: saved.language === "es" ? "es" : "en"
     };
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ messages, profile, language: profile.language })
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 35000);
+    let response;
+    try {
+      response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ messages, profile, language: profile.language }),
+        signal: controller.signal
+      });
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        throw new Error("Coach Freddie is taking longer than expected. Please try again.");
+      }
+      throw new Error("I couldn't reach Coach Freddie. Check your connection and try again.");
+    } finally {
+      clearTimeout(timeout);
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Coach Freddie is temporarily unavailable.");
     return data.reply || "";
@@ -44,64 +57,73 @@
 })();
 
 (function(){
-  // Own the complete send flow here. The legacy inline send handler still
-  // checks for a browser Groq key before calling this server-side engine.
-  // Replacing it avoids that obsolete gate and guarantees a visible error
-  // instead of leaving the composer stuck in its busy state.
+  // Defensive send flow: catch failures from preflight through rendering,
+  // and always release the composer so it cannot remain frozen.
   window.send = async function coachFreddieSend() {
-    if (busy) return;
-    if (typeof isLimited === "function" && isLimited()) {
-      if (typeof showPaywall === "function") showPaywall();
-      return;
-    }
     const ta = document.getElementById("msg-ta");
     const sendButton = document.getElementById("send-btn");
-    if (!ta || !sendButton) return;
-    const message = ta.value.trim();
-    if (!message && (!Array.isArray(attachedFiles) || !attachedFiles.length)) return;
+    if (!ta || !sendButton || window._coachFreddieBusy) return;
 
-    busy = true;
-    sendButton.disabled = true;
-    sendButton.setAttribute("aria-busy", "true");
-    const files = Array.isArray(attachedFiles) ? attachedFiles.slice() : [];
-    const media = files.map(file => ({ url: file.url, file: file.file }));
-    attachedFiles = [];
-    const chips = document.getElementById("chips");
-    if (chips) chips.innerHTML = "";
-    ta.value = "";
-    ta.style.height = "auto";
-
+    let userAdded = false;
     try {
+      if (typeof isLimited === "function" && isLimited()) {
+        if (typeof showPaywall === "function") showPaywall();
+        return;
+      }
+
+      const message = ta.value.trim();
+      const files = Array.isArray(attachedFiles) ? attachedFiles.slice() : [];
+      if (!message && !files.length) return;
+
+      window._coachFreddieBusy = true;
+      try { busy = true; } catch (_) {}
+      sendButton.disabled = true;
+      sendButton.setAttribute("aria-busy", "true");
+
+      const media = files.map(file => ({ url: file.url, file: file.file }));
+      try { attachedFiles = []; } catch (_) {}
+      const chips = document.getElementById("chips");
+      if (chips) chips.innerHTML = "";
+      ta.value = "";
+      ta.style.height = "auto";
+
       if (typeof renderMessage === "function") renderMessage("user", message, media);
       if (typeof showTyping === "function") showTyping();
-      let content = message || (media.length ? "Please analyse the attached tennis image." : "");
+
+      let content = message || "Please analyse the attached tennis image.";
       if (media.length) content = "[Tennis image attached] " + (message || "Please analyse my technique.");
       if (!Array.isArray(window._history)) window._history = [];
       window._history.push({ role: "user", content });
+      userAdded = true;
+
       const reply = await window.callGroq(window._history);
       if (!reply || typeof reply !== "string") throw new Error("Coach Freddie returned an empty response. Please try again.");
+
       window._history.push({ role: "assistant", content: reply });
       if (typeof incrementUsage === "function") incrementUsage();
       if (typeof rmTyping === "function") rmTyping();
       if (typeof renderMessage === "function") renderMessage("assistant", reply);
+
       const title = window._history.find(item => item.role === "user")?.content?.slice(0, 40) || "Tennis Session";
-      if (typeof window.saveSession === "function") window.saveSession(title);
+      if (typeof window.saveSession === "function") await window.saveSession(title);
     } catch (error) {
-      if (Array.isArray(window._history) && window._history.length && window._history[window._history.length - 1].role === "user") window._history.pop();
-      if (typeof rmTyping === "function") rmTyping();
-      if (typeof renderMessage === "function") {
-        const messageText = error?.name === "AbortError"
-          ? "Coach Freddie is taking longer than expected. Please try sending again."
-          : (error?.message || "Something interrupted the coaching response. Please try again.");
-        renderMessage("assistant", "⚠️ " + messageText);
+      if (userAdded && Array.isArray(window._history) && window._history.length &&
+          window._history[window._history.length - 1].role === "user") {
+        window._history.pop();
       }
+      try { if (typeof rmTyping === "function") rmTyping(); } catch (_) {}
+      try {
+        if (typeof renderMessage === "function") {
+          renderMessage("assistant", "⚠️ " + (error?.message || "Something interrupted the coaching response. Please try again."));
+        }
+      } catch (_) {}
     } finally {
-      busy = false;
+      window._coachFreddieBusy = false;
+      try { busy = false; } catch (_) {}
       sendButton.disabled = false;
       sendButton.removeAttribute("aria-busy");
-      if (typeof updateUsageUI === "function") updateUsageUI();
-      ta.focus();
+      try { if (typeof updateUsageUI === "function") updateUsageUI(); } catch (_) {}
+      try { ta.focus(); } catch (_) {}
     }
   };
-
 })();
