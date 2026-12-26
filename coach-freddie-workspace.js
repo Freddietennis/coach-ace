@@ -4,7 +4,7 @@
   const REF = "cf_reflections_v1";
   const CHECK = "cf_checkins_v1";
   const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fallback)); } catch (_) { return fallback; } };
-  let profile = read(KEY, {name:"",level:"intermediate",goal:"overall game",style:"discovering",handedness:"right",focus:"decision-making under pressure",language:"en"});
+  let profile = read(KEY, {name:"",level:"intermediate",goal:"overall game",style:"discover",handedness:"right",focus:"decision-making under pressure",language:"en"});
   let language = profile.language || "en";
   let active = "home";
   let feeling = "";
@@ -82,7 +82,7 @@
   const styles = ["counter","agg","all","sv","chip","discover"];
   const labels = () => styles.map(v=>'<option value="'+v+'">'+styleName(v)+'</option>').join("");
   const root = document.createElement("div");
-  root.id = "cf-workspace";
+  root.id = "cf-workspace";\n  root.style.display = "none";
   root.innerHTML = '<div id="cf-screen"></div><nav id="cf-nav"></nav>';
   document.body.appendChild(root);
   const style = document.createElement("style");
@@ -169,6 +169,6 @@
   nav();renderContent();
   // Keep workspace visible after Firebase finishes showing the authenticated app.
   const auth=document.getElementById("auth-screen");
-  if(auth){const observer=new MutationObserver(()=>{if(auth.style.display==="none"||getComputedStyle(auth).display==="none"){document.getElementById("app-screen").style.display="grid";if(active!=="coach")document.getElementById("cf-screen").style.display="block";}});observer.observe(auth,{attributes:true,attributeFilter:["style","class"]});}
+  if(auth){const observer=new MutationObserver(()=>{if(auth.style.display==="none"||getComputedStyle(auth).display==="none"){root.style.display="block";document.getElementById("app-screen").style.display="grid";if(active!=="coach")document.getElementById("cf-screen").style.display="block";}});observer.observe(auth,{attributes:true,attributeFilter:["style","class"]});}
   window.coachFreddieWorkspace={go,profile};
 })();
