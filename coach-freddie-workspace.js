@@ -267,6 +267,7 @@
     if(email){const v=es?"Correo electrónico":"Email address";if(email.placeholder!==v)email.placeholder=v;}
     if(pass){const v=es?"Contraseña":"Password";if(pass.placeholder!==v)pass.placeholder=v;}
     set("#auth-submit",es?(signup?"Crear cuenta":"Iniciar sesión"):(signup?"Create Account":"Sign In"));
+    const err=document.getElementById("auth-err");if(err&&err.textContent.trim()){const errors={"Invalid email address.":"La dirección de correo no es válida.","Password is too weak.":"La contraseña es demasiado débil.","Email already in use.":"Este correo ya está registrado.","Invalid login credentials.":"Correo o contraseña incorrectos."};const msg=err.textContent.trim();if(es&&errors[msg]&&err.textContent!==errors[msg])err.textContent=errors[msg];}
     const toggle=document.getElementById("auth-toggle-text");
     if(toggle){const html=es?(signup?'¿Ya tienes una cuenta? <span onclick="toggleAuthMode()">Iniciar sesión</span>':'¿No tienes una cuenta? <span onclick="toggleAuthMode()">Regístrate</span>'):(signup?'Already have an account? <span onclick="toggleAuthMode()">Sign in</span>':'Don\'t have an account? <span onclick="toggleAuthMode()">Sign up</span>');if(toggle.innerHTML!==html)toggle.innerHTML=html;}
   }
@@ -281,7 +282,7 @@
   translateAuth();
   // Keep workspace visible after Firebase finishes showing the authenticated app.
   const auth=document.getElementById("auth-screen");
-  if(auth){const observer=new MutationObserver(()=>{if(auth.style.display==="none"||getComputedStyle(auth).display==="none"){root.style.display="block";document.getElementById("app-screen").style.display="grid";if(active!=="coach")document.getElementById("cf-screen").style.display="block";}});observer.observe(auth,{attributes:true,attributeFilter:["style","class"]});}
+  if(auth){const observer=new MutationObserver(()=>{if(auth.style.display==="none"||getComputedStyle(auth).display==="none"){root.style.display="block";document.getElementById("app-screen").style.display="grid";if(active!=="coach")document.getElementById("cf-screen").style.display="block";}else translateAuth();});observer.observe(auth,{attributes:true,attributeFilter:["style","class"]});const authCard=auth.querySelector(".auth-card");if(authCard){const authTextObserver=new MutationObserver(()=>translateAuth());authTextObserver.observe(authCard,{subtree:true,childList:true,characterData:true});}}
   const legacy=document.getElementById("app-screen");if(legacy){const obs=new MutationObserver(()=>{if(active==="coach")translateLegacy();});obs.observe(legacy,{subtree:true,childList:true,characterData:true});}
   window.coachFreddieWorkspace={go,profile,setLanguage:(v)=>{language=v==="es"?"es":"en";profile.language=language;persist();render();translateLegacy();}};
 })();
