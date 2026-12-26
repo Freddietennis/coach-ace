@@ -764,7 +764,7 @@ html,body { background:var(--bg); color:var(--text); }
         <label for="fi" class="attach-btn">📎</label>
         <input type="file" id="fi" accept="image/*" multiple />
         <textarea class="msg-ta" id="msg-ta" placeholder="Ask about your game..." rows="1"></textarea>
-        <button class="send-btn" id="send-btn" onclick="send()">▶</button>
+        <button type="button" class="send-btn" id="send-btn" onclick="window.send()">▶</button>
       </div>
       <div class="input-hint" id="input-hint">Enter to send · Free: 10 analyses/day · <span style="color:var(--gold2);cursor:pointer" onclick="showPaywall()">Go unlimited →</span></div>
     </div>
@@ -999,7 +999,7 @@ async function callGroq(messages){
   return data.choices?.[0]?.message?.content||'';
 }
 
-async function send(){
+window.send = async function send(){
   if(busy)return;
   if(!checkKey())return;
   if(isLimited()){showPaywall();return;}
@@ -1039,9 +1039,9 @@ async function send(){
   }
   busy=false;document.getElementById('send-btn').disabled=false;ta.focus();
   updateUsageUI();
-}
+};
 
-function quickAsk(q){document.getElementById('msg-ta').value=q;send();}
+function quickAsk(q){document.getElementById('msg-ta').value=q;window.send();}
 
 document.getElementById('fi').addEventListener('change',e=>{
   Array.from(e.target.files).forEach(f=>{
@@ -1058,7 +1058,7 @@ document.getElementById('fi').addEventListener('change',e=>{
 
 const ta=document.getElementById('msg-ta');
 ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,100)+'px';});
-ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();window.send();}});
 
 // Show welcome on load
 document.addEventListener('DOMContentLoaded',()=>{
