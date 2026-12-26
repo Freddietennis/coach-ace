@@ -88,33 +88,33 @@
   document.body.appendChild(root);
   const style = document.createElement("style");
   style.textContent = `
-  #cf-workspace{font-family:Inter,system-ui,-apple-system,sans-serif;color:#eaf0e8}
-  #cf-screen{position:fixed;inset:0 0 74px 0;z-index:100000;background:#0b1714;overflow:auto;padding:clamp(20px,4vw,48px);box-sizing:border-box}
-  #cf-nav{position:fixed;z-index:100001;left:0;right:0;bottom:0;height:74px;background:#10231d;border-top:1px solid #294238;display:flex;justify-content:center;gap:clamp(4px,2vw,22px);padding:8px 10px;box-sizing:border-box}
-  .cf-tab{border:0;background:transparent;color:#aebeb4;min-width:58px;flex:1;max-width:150px;border-radius:12px;font-size:12px;font-weight:650;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
-  .cf-tab span:first-child{font-size:19px}.cf-tab.active{background:#1c382d;color:#c8f36a}
+  #cf-workspace{font-family:Inter,system-ui,-apple-system,sans-serif;color:#1a2e1a}
+  #cf-screen{position:fixed;inset:0 0 74px 0;z-index:100000;background:#ffffff;overflow:auto;padding:clamp(20px,4vw,48px);box-sizing:border-box}
+  #cf-nav{position:fixed;z-index:100001;left:0;right:0;bottom:0;height:74px;background:#f7f9f7;border-top:1px solid #e2e8e2;display:flex;justify-content:center;gap:clamp(4px,2vw,22px);padding:8px 10px;box-sizing:border-box}
+  .cf-tab{border:0;background:transparent;color:#4a6b4a;min-width:58px;flex:1;max-width:150px;border-radius:12px;font-size:12px;font-weight:650;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+  .cf-tab span:first-child{font-size:19px}.cf-tab.active{background:#e8f5ed;color:#1a6b3a}
   .cf-wrap{max-width:1040px;margin:0 auto;padding-bottom:28px}.cf-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:34px}
-  .cf-brand{font-size:12px;letter-spacing:.16em;color:#c8f36a;font-weight:800}.cf-lang{display:flex;gap:5px}
-  .cf-lang button,.cf-btn,.cf-choice{border:1px solid #3a5549;background:#142820;color:#eaf0e8;border-radius:12px;padding:10px 14px;font-weight:650;cursor:pointer}
-  .cf-lang button.active,.cf-btn.primary{background:#c8f36a;color:#142017;border-color:#c8f36a}
-  .cf-kicker{font-size:11px;letter-spacing:.16em;color:#a8c2ad;font-weight:800;text-transform:uppercase}
+  .cf-brand{font-size:12px;letter-spacing:.16em;color:#1a6b3a;font-weight:800}.cf-lang{display:flex;gap:5px}
+  .cf-lang button,.cf-btn,.cf-choice{border:1px solid #c6e8d0;background:#142820;color:#1a2e1a;border-radius:12px;padding:10px 14px;font-weight:650;cursor:pointer}
+  .cf-lang button.active,.cf-btn.primary{background:#1a6b3a;color:#ffffff;border-color:#1a6b3a}
+  .cf-kicker{font-size:11px;letter-spacing:.16em;color:#8aaa8a;font-weight:800;text-transform:uppercase}
   .cf-title{font-size:clamp(34px,6vw,64px);line-height:1.02;letter-spacing:-.04em;margin:12px 0 14px;white-space:pre-line}
-  .cf-sub{font-size:16px;line-height:1.6;color:#b9c9bf;max-width:640px}
-  .cf-card{background:#13251e;border:1px solid #294238;border-radius:20px;padding:22px;margin:18px 0}
-  .cf-card h3{font-size:18px;margin:0 0 10px}.cf-muted{color:#aebeb4;font-size:13px;line-height:1.55}
+  .cf-sub{font-size:16px;line-height:1.6;color:#4a6b4a;max-width:640px}
+  .cf-card{background:#ffffff;border:1px solid #e2e8e2;border-radius:20px;padding:22px;margin:18px 0}
+  .cf-card h3{font-size:18px;margin:0 0 10px}.cf-muted{color:#4a6b4a;font-size:13px;line-height:1.55}
   .cf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:20px}
   .cf-options{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-  .cf-choice.selected{border-color:#c8f36a;background:#253b28;color:#d9f7a2}
+  .cf-choice.selected{border-color:#1a6b3a;background:#e8f5ed;color:#1a6b3a}
   .cf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cf-field{display:flex;flex-direction:column;gap:7px;margin:12px 0}
-  .cf-field label{font-size:11px;letter-spacing:.1em;color:#a8c2ad;text-transform:uppercase;font-weight:750}
-  .cf-field input,.cf-field select,.cf-field textarea{width:100%;box-sizing:border-box;border:1px solid #3a5549;border-radius:10px;background:#0d1c17;color:#f0f5ef;padding:12px;font:inherit}
-  .cf-field textarea{min-height:94px;resize:vertical}.cf-stat{font-size:30px;font-weight:800;color:#c8f36a}
-  .cf-zone{border-radius:14px;padding:16px;background:#1a3026;margin:10px 0}.cf-zone b{display:block;margin-bottom:6px}
-  .cf-path{border-left:4px solid #c8f36a;padding:8px 12px;background:#142820;border-radius:0 12px 12px 0;margin:9px 0}
-  .cf-foot{font-size:11px;color:#82988c;margin-top:24px}
+  .cf-field label{font-size:11px;letter-spacing:.1em;color:#8aaa8a;text-transform:uppercase;font-weight:750}
+  .cf-field input,.cf-field select,.cf-field textarea{width:100%;box-sizing:border-box;border:1px solid #c6e8d0;border-radius:10px;background:#f7f9f7;color:#1a2e1a;padding:12px;font:inherit}
+  .cf-field textarea{min-height:94px;resize:vertical}.cf-stat{font-size:30px;font-weight:800;color:#1a6b3a}
+  .cf-zone{border-radius:14px;padding:16px;background:#f0f4f0;margin:10px 0}.cf-zone b{display:block;margin-bottom:6px}
+  .cf-path{border-left:4px solid #1a6b3a;padding:8px 12px;background:#142820;border-radius:0 12px 12px 0;margin:9px 0}
+  .cf-foot{font-size:11px;color:#8aaa8a;margin-top:24px}
   @media(max-width:620px){#cf-screen{padding:18px 16px}.cf-row{grid-template-columns:1fr}.cf-card{padding:17px}.cf-title{font-size:38px}}
   .cf-nav-lang{display:flex;align-items:center;gap:4px;margin-left:8px}
-  .cf-nav-lang button{border:1px solid #3a5549;background:transparent;color:#b9c9bf;border-radius:8px;padding:6px 7px;font-size:11px;font-weight:700}
+  .cf-nav-lang button{border:1px solid #c6e8d0;background:transparent;color:#4a6b4a;border-radius:8px;padding:6px 7px;font-size:11px;font-weight:700}
   #cf-screen{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   @media(max-width:700px){
     #cf-screen{inset:0 0 calc(66px + env(safe-area-inset-bottom)) 0;padding:16px 14px 24px}
@@ -158,7 +158,7 @@
     const langBox=document.createElement("div");langBox.className="cf-nav-lang";langBox.innerHTML='<button data-nav-lang="en">EN</button><button data-nav-lang="es">ES</button>';document.getElementById("cf-nav").appendChild(langBox);
     langBox.addEventListener("click",e=>{const b=e.target.closest("[data-nav-lang]");if(!b)return;language=b.dataset.navLang;profile.language=language;persist();render();if(active==="coach")translateLegacy();});
   }
-  function top(){return '<div class="cf-top"><div class="cf-brand">COACH FREDDIE · '+(language==="es"?"TU ENTRENADOR DE TENIS CON IA — GRATIS PARA SIEMPRE":"YOUR AI TENNIS COACH — FREE FOREVER")+'</div><div class="cf-lang"><button data-lang="en" class="'+(language==="en"?"active":"")+'">EN</button><button data-lang="es" class="'+(language==="es"?"active":"")+'">ES</button></div></div>';}
+  function top(){return '<div class="cf-top"><div class="cf-brand">COACH FREDDIE · '+(language==="es"?"SISTEMA DE INTELIGENCIA DE TENIS":"TENNIS INTELLIGENCE SYSTEM")+'</div><div class="cf-lang"><button data-lang="en" class="'+(language==="en"?"active":"")+'">EN</button><button data-lang="es" class="'+(language==="es"?"active":"")+'">ES</button></div></div>';}
   function screenHome(){
     const checkins=read(CHECK,[]);
     return '<div class="cf-wrap">'+top()+'<div class="cf-kicker">'+t().eyebrow+'</div><h1 class="cf-title">'+esc(t().hero)+'</h1><p class="cf-sub">'+t().sub+'</p><p class="cf-muted">'+t().homeLine+'</p>'+
