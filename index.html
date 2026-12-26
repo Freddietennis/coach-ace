@@ -999,47 +999,7 @@ async function callGroq(messages){
   return data.choices?.[0]?.message?.content||'';
 }
 
-window.send = async function send(){
-  if(busy)return;
-  if(!checkKey())return;
-  if(isLimited()){showPaywall();return;}
-  const ta=document.getElementById('msg-ta');
-  const text=ta.value.trim();
-  if(!text&&!attachedFiles.length)return;
-  busy=true;document.getElementById('send-btn').disabled=true;
-
-  const curFiles=[...attachedFiles];
-  const media=curFiles.map(f=>({url:f.url,file:f.file}));
-  attachedFiles=[];document.getElementById('chips').innerHTML='';
-  ta.value='';ta.style.height='auto';
-
-  renderMessage('user',text,media);
-  showTyping();
-
-  try{
-    let content=text||(media.length?'Analyse my tennis technique.':'');
-    if(media.length)content='[Photo of tennis player attached — analyse technique] '+(text||'');
-    window._history.push({role:'user',content});
-    const reply=await window.callGroq(window._history);
-    window._history.push({role:'assistant',content:reply});
-    incrementUsage();
-    rmTyping();renderMessage('assistant',reply);
-
-    // Auto-save session with title from first message
-    const title=window._history.find(m=>m.role==='user')?.content?.slice(0,40)||'Tennis Session';
-    if(typeof saveSession==='function')saveSession(title);
-
-    if(!isPremium()&&getUsage().count>=FREE_LIMIT){
-      setTimeout(()=>{renderMessage('assistant',"Last free analysis for today ⏳\n\nUpgrade to Pro for unlimited + video — $6/month. Or come back tomorrow!");},700);
-    }
-  }catch(e){
-    if(window._history.length&&window._history[window._history.length-1].role==='user')window._history.pop();
-    rmTyping();
-    if(e.message!=='NO_KEY')renderMessage('assistant','⚠️ '+(e.message||'Something went wrong.'));
-  }
-  busy=false;document.getElementById('send-btn').disabled=false;ta.focus();
-  updateUsageUI();
-};
+// Send is implemented once in coach-freddie-engine.js.
 
 function quickAsk(q){document.getElementById('msg-ta').value=q;window.send();}
 
