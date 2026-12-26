@@ -1020,7 +1020,7 @@ window.send = async function send(){
     let content=text||(media.length?'Analyse my tennis technique.':'');
     if(media.length)content='[Photo of tennis player attached — analyse technique] '+(text||'');
     window._history.push({role:'user',content});
-    const reply=await callGroq(window._history);
+    const reply=await window.callGroq(window._history);
     window._history.push({role:'assistant',content:reply});
     incrementUsage();
     rmTyping();renderMessage('assistant',reply);
