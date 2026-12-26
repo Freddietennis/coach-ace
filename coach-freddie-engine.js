@@ -6,7 +6,6 @@
   // The model key now lives on the server; the old browser-key gate is no longer used.
   window.checkKey = () => true;
   window.resetKey = () => { const modal = document.getElementById("modal-key"); if (modal) modal.style.display = "none"; };
-  const previousCall = window.callGroq;
   window.callGroq = async function(messages) {
     const saved = (() => {
       try { return JSON.parse(localStorage.getItem("ace_coaching_profile") || "{}"); }
@@ -104,8 +103,13 @@
       if (typeof rmTyping === "function") rmTyping();
       if (typeof renderMessage === "function") renderMessage("assistant", reply);
 
+      // Persist in the background: a slow Firestore refresh must never hold the chat composer.
       const title = window._history.find(item => item.role === "user")?.content?.slice(0, 40) || "Tennis Session";
-      if (typeof window.saveSession === "function") await window.saveSession(title);
+      if (typeof window.saveSession === "function") {
+        Promise.resolve(window.saveSession(title)).catch(error => {
+          console.warn("Coach Freddie session save failed:", error);
+        });
+      }
     } catch (error) {
       if (userAdded && Array.isArray(window._history) && window._history.length &&
           window._history[window._history.length - 1].role === "user") {
