@@ -158,7 +158,7 @@
     const langBox=document.createElement("div");langBox.className="cf-nav-lang";langBox.innerHTML='<button data-nav-lang="en">EN</button><button data-nav-lang="es">ES</button>';document.getElementById("cf-nav").appendChild(langBox);
     langBox.addEventListener("click",e=>{const b=e.target.closest("[data-nav-lang]");if(!b)return;language=b.dataset.navLang;profile.language=language;persist();render();if(active==="coach")translateLegacy();});
   }
-  function top(){return '<div class="cf-top"><div class="cf-brand">COACH FREDDIE · TENNIS INTELLIGENCE SYSTEM</div><div class="cf-lang"><button data-lang="en" class="'+(language==="en"?"active":"")+'">EN</button><button data-lang="es" class="'+(language==="es"?"active":"")+'">ES</button></div></div>';}
+  function top(){return '<div class="cf-top"><div class="cf-brand">COACH FREDDIE · '+(language==="es"?"TU ENTRENADOR DE TENIS CON IA — GRATIS PARA SIEMPRE":"YOUR AI TENNIS COACH — FREE FOREVER")+'</div><div class="cf-lang"><button data-lang="en" class="'+(language==="en"?"active":"")+'">EN</button><button data-lang="es" class="'+(language==="es"?"active":"")+'">ES</button></div></div>';}
   function screenHome(){
     const checkins=read(CHECK,[]);
     return '<div class="cf-wrap">'+top()+'<div class="cf-kicker">'+t().eyebrow+'</div><h1 class="cf-title">'+esc(t().hero)+'</h1><p class="cf-sub">'+t().sub+'</p><p class="cf-muted">'+t().homeLine+'</p>'+
