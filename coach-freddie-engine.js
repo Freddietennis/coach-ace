@@ -3,6 +3,9 @@
    while moving the model call behind the server-side /api/chat endpoint.
 */
 (() => {
+  // The model key now lives on the server; the old browser-key gate is no longer used.
+  window.checkKey = () => true;
+  window.resetKey = () => { const modal = document.getElementById("modal-key"); if (modal) modal.style.display = "none"; };
   const previousCall = window.callGroq;
   window.callGroq = async function(messages) {
     const saved = (() => {
