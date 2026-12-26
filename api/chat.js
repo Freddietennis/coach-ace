@@ -82,6 +82,10 @@ export default async function handler(req, res) {
     }
 
     const profile = body.profile || {};
+    const appLanguage = body.language === "es" || profile.language === "es" ? "es" : "en";
+    const languageInstruction = appLanguage === "es"
+      ? "LANGUAGE REQUIREMENT: The app is set to SPANISH. Write the entire assistant response in natural, fluent Spanish. Do not answer in English, even if earlier conversation messages were in English. Keep tennis terminology natural for Spanish-speaking players."
+      : "LANGUAGE REQUIREMENT: The app is set to ENGLISH. Write the entire assistant response in English, even if earlier conversation messages were in Spanish.";
     const context = [
       "PLAYER CONTEXT (user-provided; treat as provisional):",
       "- Level: " + String(profile.level || "not yet known").slice(0, 80),
@@ -98,7 +102,7 @@ export default async function handler(req, res) {
         temperature: 0.55,
         max_tokens: 1400,
         messages: [
-          { role: "system", content: SYSTEM_PROMPT + "\n\n" + context },
+          { role: "system", content: SYSTEM_PROMPT + "\n\n" + languageInstruction + "\n\n" + context },
           ...messages
         ]
       })
