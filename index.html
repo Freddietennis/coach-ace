@@ -401,6 +401,46 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:va
 .key-err { font-size:12px; color:var(--bad); margin-bottom:7px; min-height:15px; }
 .key-note { font-size:10.5px; color:var(--text3); margin-top:7px; }
 .free-badge { display:inline-block; background:#dcfce7; color:#16a34a; border:1px solid #bbf7d0; border-radius:20px; padding:2px 10px; font-size:11px; font-weight:600; margin-bottom:12px; }
+
+/* Mobile-first repair: legacy chat + authentication */
+@media (max-width: 700px) {
+  html, body { width:100%; min-width:0; height:100%; overflow:hidden; }
+  #auth-screen { align-items:flex-start; justify-content:center; overflow-y:auto; padding: max(18px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom)); }
+  .auth-wrap { width:100%; max-width:440px; padding:0; margin:auto; }
+  .auth-card { width:100%; padding:26px 20px; border-radius:18px; }
+  #app-screen { display:none; grid-template-columns:minmax(0,1fr)!important; grid-template-rows:minmax(0,1fr); width:100%; max-width:100vw; height:100dvh; min-height:0; overflow:hidden; }
+  #app-screen .sidebar { display:none!important; }
+  #app-screen .main { display:flex; width:100%; max-width:100%; min-width:0; height:100dvh; min-height:0; overflow:hidden; }
+  .chat-hdr { min-height:58px; padding:9px 12px; gap:8px; }
+  .coach-n { font-size:14px; }
+  .coach-s { font-size:10px; }
+  .upgrade-btn-hdr { font-size:11px; padding:6px 9px; }
+  .limit-banner { margin:0 9px 7px; padding:8px 10px; font-size:11px; min-width:0; }
+  .messages { flex:1 1 auto; min-height:0; width:100%; min-width:0; padding:12px 10px; gap:11px; overflow-x:hidden; }
+  .msg-row { width:100%; min-width:0; gap:6px; }
+  .msg-ava { width:25px; height:25px; font-size:10px; }
+  .bubble { flex:0 1 auto; width:auto; max-width:calc(100% - 34px); min-width:0; padding:9px 11px; font-size:14px; line-height:1.55; overflow-wrap:anywhere; word-break:break-word; }
+  .welcome { min-height:100%; padding:24px 12px; }
+  .welcome-title { font-size:26px; }
+  .welcome-sub { font-size:13px; }
+  .input-area { flex:0 0 auto; width:100%; min-width:0; padding:9px 10px max(10px, env(safe-area-inset-bottom)); }
+  .chips { max-width:100%; overflow-x:auto; }
+  .input-box { width:100%; min-width:0; gap:6px; padding:7px 8px; }
+  .msg-ta { min-width:0; width:0; font-size:16px; max-height:120px; }
+  .send-btn { width:36px; height:36px; }
+  .input-hint { font-size:9px; line-height:1.35; }
+  .modal-overlay { align-items:flex-end; padding:12px; overflow-y:auto; }
+  .modal { max-height:90dvh; overflow-y:auto; padding:22px 18px; }
+  .plan-cards { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:380px) {
+  .chat-hdr { padding-left:9px; padding-right:9px; }
+  .coach-ava { width:28px; height:28px; }
+  .coach-n { font-size:13px; }
+  .upgrade-btn-hdr { padding:5px 7px; font-size:10px; }
+  .bubble { max-width:calc(100% - 30px); font-size:13.5px; }
+}
+
 </style>
 </head>
 <body>
