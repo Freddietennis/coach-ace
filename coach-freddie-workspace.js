@@ -113,6 +113,42 @@
   .cf-path{border-left:4px solid #c8f36a;padding:8px 12px;background:#142820;border-radius:0 12px 12px 0;margin:9px 0}
   .cf-foot{font-size:11px;color:#82988c;margin-top:24px}
   @media(max-width:620px){#cf-screen{padding:18px 16px}.cf-row{grid-template-columns:1fr}.cf-card{padding:17px}.cf-title{font-size:38px}}
+  .cf-nav-lang{display:flex;align-items:center;gap:4px;margin-left:8px}
+  .cf-nav-lang button{border:1px solid #3a5549;background:transparent;color:#b9c9bf;border-radius:8px;padding:6px 7px;font-size:11px;font-weight:700}
+  #cf-screen{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  @media(max-width:700px){
+    #cf-screen{inset:0 0 calc(66px + env(safe-area-inset-bottom)) 0;padding:16px 14px 24px}
+    #cf-nav{height:calc(66px + env(safe-area-inset-bottom));padding:5px 5px calc(5px + env(safe-area-inset-bottom));gap:2px;justify-content:space-around}
+    .cf-tab{min-width:0;max-width:none;padding:5px 2px;font-size:10px;gap:3px;border-radius:9px}
+    .cf-tab span:first-child{font-size:18px;line-height:1}
+    .cf-nav-lang{display:none}
+    .cf-top{margin-bottom:22px;align-items:flex-start}
+    .cf-brand{font-size:10px;letter-spacing:.1em;max-width:68%;line-height:1.4}
+    .cf-lang button{padding:7px 9px;font-size:11px}
+    .cf-title{font-size:clamp(31px,9vw,40px);line-height:1.06;overflow-wrap:anywhere}
+    .cf-sub{font-size:14px;line-height:1.5}
+    .cf-grid{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+    .cf-card{padding:16px;margin:12px 0;border-radius:16px;min-width:0}
+    .cf-options{gap:7px}
+    .cf-choice,.cf-btn{min-height:44px;padding:10px 12px;font-size:13px}
+    .cf-row{grid-template-columns:minmax(0,1fr);gap:4px}
+    .cf-field{min-width:0}
+    .cf-field input,.cf-field select,.cf-field textarea{font-size:16px;min-height:46px}
+    .cf-stat{font-size:27px}
+    .cf-foot{line-height:1.5}
+    #app-screen{grid-template-columns:minmax(0,1fr)!important;width:100vw;height:100dvh;min-width:0}
+    #app-screen>.sidebar,.sidebar{display:none!important}
+    #app-screen>.main,.main{width:100%;min-width:0;height:100dvh;max-width:100vw}
+    .chat-hdr{padding:10px 14px}
+    .limit-banner{margin:0 10px 8px;flex-wrap:wrap}
+    .messages,.chat-messages{min-width:0;width:100%;padding-left:12px!important;padding-right:12px!important}
+    .msg-row{max-width:100%;min-width:0}
+    .bubble{max-width:min(88%,34rem);overflow-wrap:anywhere;white-space:pre-wrap}
+    .composer,.chat-input-wrap{padding-left:10px!important;padding-right:10px!important}
+    #msg-ta{font-size:16px;min-width:0}
+  }
+  @media(min-width:701px) and (max-width:900px){#cf-screen{padding:24px}}
+  @media(prefers-reduced-motion:reduce){#cf-workspace *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   `;
   document.head.appendChild(style);
   function nav(){
